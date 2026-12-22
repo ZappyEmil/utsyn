@@ -43,9 +43,9 @@ The bottom line is chosen by importance: severe weather, something at home that 
 
 You need the board and a USB-C data cable. **This replaces the firmware on the board, so [take a backup](docs/recovery.md) first if you want to go back.**
 
-**From the browser.** Open the project page in Chrome or Edge, try the simulator, and press *Install over USB*.
+**From the browser.** Open [the project page](https://zappyemil.github.io/utsyn/) in Chrome or Edge, try the simulator, and press *Install over USB*.
 
-**From the command line.** Download `utsyn-1.0.0-rc.1-full.bin` from the releases:
+**From the command line.** Download `utsyn-1.0.0-rc.1-full.bin` from [the releases](https://github.com/ZappyEmil/utsyn/releases):
 
 ```sh
 pip install esptool

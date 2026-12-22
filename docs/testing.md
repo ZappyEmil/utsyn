@@ -32,7 +32,7 @@ The board restarted once in the minutes around the first setup, for a reason tha
 - Weeks of use, or Wi-Fi that comes and goes.
 - The battery saver, and how long a charge lasts.
 - The buttons under a finger. The same code was driven from the USB console.
-- Other revisions of the board, and installing from the browser.
-- CI has not run yet.
+- Other revisions of the board, and installing from the browser. The page has only been tested up to choosing the port.
+- The macOS build: CI covers Linux and Windows so far.
 
 Reports on any of these are very welcome.

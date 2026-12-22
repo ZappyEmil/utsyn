@@ -21,7 +21,7 @@ Tida går fra venstre mot høyre. Hytta er nå, og høyre kant er samme tid i mo
 ## Komme i gang
 
 1. [Ta en kopi av det som ligger på kortet](docs/recovery.md) hvis du vil kunne gå tilbake.
-2. Installer fra prosjektsiden i Chrome eller Edge, eller med `esptool --chip esp32s3 write-flash 0 utsyn-1.0.0-rc.1-full.bin`.
+2. Installer fra [prosjektsiden](https://zappyemil.github.io/utsyn/) i Chrome eller Edge, eller med `esptool --chip esp32s3 write-flash 0 utsyn-1.0.0-rc.1-full.bin`.
 3. Skann QR-koden på skjermen, velg Wi-Fi og skriv hvor du bor.
 4. Hold KEY i to sekunder for å legge til reisevei, prisområde og ting på hjemmenettet som alltid skal svare.
 
