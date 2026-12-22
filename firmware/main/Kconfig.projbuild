@@ -1,0 +1,15 @@
+menu "Utsyn"
+    config UTSYN_CONTACT
+        string "Contact shown to the public data services"
+        default ""
+        help
+            Added to the User-Agent header. MET Norway asks clients to say who runs them:
+            put your project page here if you distribute your own build. Left empty,
+            nothing about you is sent.
+    config UTSYN_USB_NET
+        bool "Network over the USB cable instead of Wi-Fi (for testing)"
+        default n
+        help
+            tools/e2e.py plays router on the PC, so everything that uses the network can be
+            tested on a real board without a Wi-Fi password. Never enable this in a release.
+endmenu

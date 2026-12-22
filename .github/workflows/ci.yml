@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/host.py test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: "shots-${{ matrix.os }}", path: build/shots }
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.7
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware && idf.py build && cd .. && python tools/release.py
+      - uses: actions/upload-artifact@v7
+        with: { name: firmware, path: dist }

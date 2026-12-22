@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utsyn: a window to the next 24 hours</title>
+<meta name="description" content="Open-source firmware for the Waveshare ESP32-S3-RLCD-4.2 that draws the coming day as a living woodcut. Try it in the browser and install it over USB.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23161a18' d='M0 0h32v32H0z'/><path fill='none' stroke='%23fff' stroke-width='3' d='m2 24 8-9 6 5 7-10 7 9'/></svg>">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:600;src:url(fonts/fira-sans-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#161a18;--paper:#fff;--panel:#d5dad4;--soft:#525a55;--focus:#0b57d0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:clamp(3rem,9vw,5.5rem);line-height:.95}
+h2{font-size:clamp(1.9rem,4.5vw,2.75rem);line-height:1.08}
+h3{font:600 1.0625rem/1.3 "Fira Sans",system-ui,sans-serif;margin:0 0 .3rem}
+p{margin:0 0 1rem;max-width:62ch;text-wrap:pretty}
+.wrap{width:min(68rem,100% - 2.5rem);margin-inline:auto}
+header{padding-block:clamp(2rem,6vw,4rem) 1.5rem}
+header p{font-size:1.25rem;margin:.75rem 0 0;max-width:44ch}
+#sim{display:grid;gap:2rem 3rem;align-items:start;padding-block-end:clamp(3rem,8vw,6rem)}
+@media (min-width:62rem){#sim{grid-template-columns:auto minmax(15rem,1fr)}}
+.device{background:var(--ink);padding:clamp(.6rem,2vw,1.1rem);width:fit-content;max-width:100%}
+#screen{display:block;background:var(--panel);image-rendering:pixelated;aspect-ratio:4/3;width:800px;max-width:100%}
+.keys{display:flex;justify-content:flex-end;gap:.75rem;margin-block-start:.75rem}
+button{font:600 1rem/1.2 "Fira Sans",system-ui,sans-serif;min-height:44px;padding:.55rem 1rem;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--ink);color:var(--paper)}
+.keys button{background:transparent;color:var(--paper);border-color:#8b948e}
+.keys button:hover{background:var(--paper);color:var(--ink)}
+.keys :focus-visible{outline-color:#8ab4f8}
+.main{background:var(--ink);color:var(--paper);padding:.8rem 1.4rem}
+.main:hover{background:#3a423d}
+.field{margin-block-end:1.4rem}
+label,.legend{font:600 1rem/1.3 "Fira Sans",system-ui,sans-serif}
+select{font:inherit;font-size:max(1rem,1em);width:100%;min-height:48px;padding:.5rem .7rem;border:1.5px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);margin-block-start:.35rem}
+input[type=range]{width:100%;height:2.75rem;margin:0;accent-color:var(--ink);cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.row output{font:400 1.5rem/1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:.65rem;align-items:center;min-height:44px}
+.check input{width:1.3rem;height:1.3rem;accent-color:var(--ink);flex:none;margin:0}
+.check label{flex:1;padding-block:.6rem}
+#said{border-block-start:2px solid var(--ink);padding-block-start:.8rem;margin:0;color:var(--soft)}
+.band{border-block-start:2px solid var(--ink);padding-block:clamp(2.5rem,7vw,5rem)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2.25rem 2rem;margin:2rem 0 0;padding:0;list-style:none}
+.read canvas{display:block;width:100%;max-width:23rem;height:auto;background:var(--panel);image-rendering:pixelated;margin-block-end:.8rem}
+.read p{margin:0;color:var(--soft)}
+.two{display:grid;gap:1.5rem 4rem}
+@media (min-width:54rem){.two{grid-template-columns:1fr 1.25fr}}
+ol{margin:0;padding-inline-start:1.3rem;max-width:62ch}
+li+li{margin-block-start:.6rem}
+.read li+li{margin:0}
+#installer{margin-block-start:1.5rem;min-height:48px}
+#installsay{color:var(--soft);margin-block-start:.75rem}
+footer{color:var(--soft);padding-block:2rem 4rem;border-block-start:2px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.93em}
+[hidden]{display:none!important}
+</style>
+
+<header class="wrap">
+<h1>Utsyn</h1>
+<p>A window to the next 24 hours, for a small paper-like display. The coming day is drawn as a landscape, and one line says the only thing worth knowing.</p>
+</header>
+
+<main>
+<section id="sim" class="wrap" aria-label="Simulator">
+  <div class="device">
+    <canvas id="screen" width="400" height="300" role="img" aria-label="The display" aria-describedby="said"></canvas>
+    <div class="keys"><button type="button" id="key">KEY: numbers</button></div>
+  </div>
+  <div>
+    <div class="field"><label for="scene">Scene</label><select id="scene"></select></div>
+    <div class="field">
+      <div class="row"><label for="time">Hours passed</label><output id="clock" for="time">0:00</output></div>
+      <input type="range" id="time" min="0" max="1080" step="10" value="0">
+      <button type="button" id="play">Let the day pass</button>
+    </div>
+    <div class="check"><input type="checkbox" id="nb"><label for="nb">Norwegian on the display</label></div>
+    <div class="check"><input type="checkbox" id="move"><label for="move">Falling rain and snow</label></div>
+    <p id="said" role="status">Loading the display …</p>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>How to read the landscape</h2>
+  <p style="margin-block-start:.9rem">Time runs from left to right. The cabin is now, and the right edge is this time tomorrow. Everything stands where it will happen.</p>
+  <ul class="read">
+    <li><canvas data-crop="0,0,0,160,128,84"></canvas><h3>The cabin is now</h3><p>The windows light up after dark. Smoke and trees lean with the wind.</p></li>
+    <li><canvas data-crop="2,0,68,112,128,84"></canvas><h3>The ridge is the temperature</h3><p>High is warm, low is cold. The warmest and coldest hours are marked like summits on a map. Slopes turn white where it freezes.</p></li>
+    <li><canvas data-crop="6,0,226,100,128,84"></canvas><h3>The sky is the daylight</h3><p>Day turns to night where the sun really sets. The moon shows its true phase.</p></li>
+    <li><canvas data-crop="0,0,88,96,128,84"></canvas><h3>Weather falls at its hour</h3><p>Snow in the middle of the picture is snow in twelve hours. It only moves while it is actually falling outside.</p></li>
+    <li><canvas data-crop="1,0,196,160,128,84"></canvas><h3>The train is on its way</h3><p>It rolls towards the cabin, eight pixels a minute. In Norway, with live departures from Entur.</p></li>
+    <li><canvas data-crop="1,0,272,172,128,84"></canvas><h3>Power is cheap on the heavy line</h3><p>The thick part of the ruler marks the four cheapest hours, when moving the laundry pays off.</p></li>
+    <li><canvas data-crop="4,0,24,100,128,84"></canvas><h3>Northern lights</h3><p>Drawn when the forecast is strong enough for where you live, the night is dark and the sky is open.</p></li>
+    <li><canvas data-crop="7,0,0,174,192,126"></canvas><h3>One line of news</h3><p>Only the most important thing gets the bottom line. When nothing matters, it tells you when the sun sets.</p></li>
+  </ul>
+</div></section>
+
+<section class="band" id="install"><div class="wrap two">
+  <div>
+    <h2>Install it</h2>
+    <p style="margin-block-start:.9rem">You need a Waveshare ESP32-S3-RLCD-4.2, a USB-C data cable, and Chrome or Edge on a computer.</p>
+    <p>This replaces what is on the board. <a href="https://github.com/ZappyEmil/utsyn/blob/main/docs/recovery.md">Take a backup first</a> if you want to go back.</p>
+    <div id="installer"><button type="button" class="main" id="load">Install over USB</button></div>
+    <p id="installsay" role="status"></p>
+  </div>
+  <ol>
+    <li>Connect the board, press the button and choose the port named “USB JTAG/serial debug unit”.</li>
+    <li>When it restarts, the display shows a QR code. Scan it with your phone to join the display’s own setup network.</li>
+    <li>Choose your Wi-Fi and type the name of your town. The display does the rest.</li>
+    <li>To change something later, hold KEY for two seconds and scan the code.</li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="wrap">
+<p>Open source, no account, no cloud of ours. The scenes on this page are made up, and are drawn by the same code that runs on the display. <a href="https://github.com/ZappyEmil/utsyn">Source and documentation</a>.</p>
+<p>The idea of a landscape as a weather forecast comes from <a href="https://github.com/lds133/weather_landscape">weather_landscape</a> by lds133.</p>
+</footer>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const TITLES = {"winter-dusk":"Winter dusk, snow on the way","morning-train":"Frosty morning, train to catch","midsummer":"Midsummer","autumn-rain":"Autumn rain","aurora":"Northern lights","snow-night":"Snowy night","spring-quiet":"Quiet spring morning","server-down":"The server is down","grey-december":"Grey December, train home"};
+const INK = [22, 26, 24], PANEL = [213, 218, 212];
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+let mem;
+// The module only draws. The few system calls the C library links in are answered with "not available".
+const stub = new Proxy({}, {has: () => true, get: () => () => 52});
+const imports = {};
+const module = await WebAssembly.compileStreaming(fetch("utsyn.wasm")).catch(() => null);
+if (!module) { $("said").textContent = "The simulator could not be loaded. Reload the page to try again."; throw new Error("utsyn.wasm"); }
+for (const i of WebAssembly.Module.imports(module)) (imports[i.module] ??= {})[i.name] = stub[i.name];
+const sim = (await WebAssembly.instantiate(module, imports)).exports;
+sim._initialize?.();
+mem = sim.memory;
+const text = p => { const b = new Uint8Array(mem.buffer, p); return new TextDecoder().decode(b.slice(0, b.indexOf(0))); };
+
+function paint(ctx, sx = 0, sy = 0, w = 400, h = 300) {
+  const bits = new Uint8Array(mem.buffer, sim.utsyn_buffer(), 15000), img = ctx.createImageData(w, h);
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
+    const X = x + sx, c = bits[(y + sy) * 50 + (X >> 3)] >> (7 - (X & 7)) & 1 ? INK : PANEL;
+    img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+for (const c of document.querySelectorAll("[data-crop]")) {
+  const [scene, minutes, x, y, w, h] = c.dataset.crop.split(",").map(Number);
+  c.width = w; c.height = h; c.setAttribute("aria-hidden", "true");
+  sim.utsyn_render(scene, minutes, 0, 0, 3);
+  paint(c.getContext("2d"), x, y, w, h);
+}
+
+const ctx = $("screen").getContext("2d");
+for (let i = 0; i < sim.utsyn_count(); i++) { const n = text(sim.utsyn_name(i)); $("scene").add(new Option(TITLES[n] ?? n, i)); }
+let page = 0, frame = 0, playing = 0;
+$("move").checked = !calm.matches;
+
+function draw(speak = true) {
+  const m = $("time").valueAsNumber;
+  sim.utsyn_render(+$("scene").value, m, +$("nb").checked, page, frame);
+  paint(ctx);
+  $("clock").value = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  $("time").setAttribute("aria-valuetext", `${Math.floor(m / 60)} hours ${m % 60} minutes later`);
+  if (speak && !playing) $("said").textContent = text(sim.utsyn_signal());
+}
+function stop() { clearInterval(playing); playing = 0; $("play").textContent = "Let the day pass"; draw(); }
+$("play").onclick = () => {
+  if (playing) return stop();
+  if ($("time").value === $("time").max) $("time").value = 0;
+  $("play").textContent = "Stop";
+  playing = setInterval(() => { $("time").value = $("time").valueAsNumber + 10; draw(); if ($("time").value === $("time").max) stop(); }, 120);
+};
+$("scene").onchange = () => { $("time").value = 0; page = 0; label(); if (playing) stop(); else draw(); };
+$("time").oninput = () => { if (playing) stop(); else draw(); };
+$("nb").onchange = () => { $("screen").lang = $("said").lang = $("nb").checked ? "nb" : "en"; draw(); };
+$("move").onchange = () => draw(false);
+const label = () => $("key").textContent = page ? "KEY: landscape" : "KEY: numbers";
+$("key").onclick = () => { page ^= 1; label(); draw(false); };
+setInterval(() => { if ($("move").checked && !page && !playing && !document.hidden) { frame++; draw(false); } }, 280);
+
+// Whole pixels keep the engraving crisp.
+const fit = () => {
+  const room = $("screen").parentElement.parentElement.clientWidth - 40, dpr = devicePixelRatio, k = Math.min(room, 800) * dpr / 400;
+  $("screen").style.width = `${(k >= 2.2 ? k : Math.max(1, Math.floor(k))) * 400 / dpr}px`;
+};
+addEventListener("resize", fit); fit(); draw();
+
+$("load").onclick = async () => {
+  if (!("serial" in navigator)) { $("installsay").textContent = "This browser cannot reach USB devices. Open the page in Chrome or Edge on a computer."; return; }
+  $("load").disabled = true; $("installsay").textContent = "Fetching the installer …";
+  try {
+    await import("https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module");
+    const b = document.createElement("esp-web-install-button");
+    b.manifest = "manifest.json";
+    b.innerHTML = '<button slot="activate" class="main" type="button">Choose the board</button>';
+    $("installer").replaceChildren(b);
+    b.querySelector("button").focus();
+    $("installsay").textContent = "Ready. Choose the port of the board.";
+  } catch { $("load").disabled = false; $("installsay").textContent = "The installer could not be fetched. Check the connection and press again."; }
+};
+</script>
+</html>

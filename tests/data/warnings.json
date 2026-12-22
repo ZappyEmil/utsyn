@@ -1,0 +1,139 @@
+{
+ "features": [
+  {
+   "geometry": null,
+   "properties": {
+    "altitude_above_sea_level": 0,
+    "area": "Example",
+    "awarenessResponse": "Be aware",
+    "awarenessSeriousness": "Challenging situation",
+    "awareness_level": "2; yellow; Moderate",
+    "awareness_type": "1; Wind",
+    "ceiling_above_sea_level": 2743,
+    "certainty": "Likely",
+    "consequences": "Sea heaps up: Moderate amounts of airborne spray. ",
+    "contact": "https://www.met.no/en/contact-us",
+    "county": [],
+    "description": "From early Wednesday morning southwesterly near gale force 7.",
+    "event": "gale",
+    "eventAwarenessName": "Icy roads",
+    "eventEndingTime": "2026-12-23T08:00:00+00:00",
+    "geographicDomain": "land",
+    "id": "2.49.0.1.578.0.20261222104934.078",
+    "instruction": "Consider not taking the boat out: Risk of dangerous situations when in a small boat at sea. ",
+    "resources": [
+     {
+      "description": "CAP file",
+      "mimeType": "application/xml",
+      "uri": "https://api.met.no/weatherapi/metalerts/2.0/current?cap=2.49.0.1.578.0.20261222104934.078"
+     }
+    ],
+    "riskMatrixColor": "Yellow",
+    "severity": "Moderate",
+    "status": "Actual",
+    "title": "Edited copy of the recorded marine warning, for tests",
+    "triggerLevel": "13.9m/s",
+    "type": "Alert",
+    "web": "https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/kuling-stormvarsel-for-kyst-og-naere-fiskebanker"
+   },
+   "type": "Feature",
+   "when": {
+    "interval": [
+     "2026-12-22T17:00:00+00:00",
+     "2026-12-23T08:00:00+00:00"
+    ]
+   }
+  },
+  {
+   "geometry": null,
+   "properties": {
+    "altitude_above_sea_level": 0,
+    "area": "Example",
+    "awarenessResponse": "Be aware",
+    "awarenessSeriousness": "Challenging situation",
+    "awareness_level": "2; yellow; Moderate",
+    "awareness_type": "1; Wind",
+    "ceiling_above_sea_level": 2743,
+    "certainty": "Likely",
+    "consequences": "Sea heaps up: Moderate amounts of airborne spray. ",
+    "contact": "https://www.met.no/en/contact-us",
+    "county": [],
+    "description": "From early Wednesday morning southwesterly near gale force 7.",
+    "event": "gale",
+    "eventAwarenessName": "Heavy snow",
+    "eventEndingTime": "2026-12-23T08:00:00+00:00",
+    "geographicDomain": "land",
+    "id": "2.49.0.1.578.0.20261222104934.078",
+    "instruction": "Consider not taking the boat out: Risk of dangerous situations when in a small boat at sea. ",
+    "resources": [
+     {
+      "description": "CAP file",
+      "mimeType": "application/xml",
+      "uri": "https://api.met.no/weatherapi/metalerts/2.0/current?cap=2.49.0.1.578.0.20261222104934.078"
+     }
+    ],
+    "riskMatrixColor": "Orange",
+    "severity": "Moderate",
+    "status": "Actual",
+    "title": "Edited copy of the recorded marine warning, for tests",
+    "triggerLevel": "13.9m/s",
+    "type": "Alert",
+    "web": "https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/kuling-stormvarsel-for-kyst-og-naere-fiskebanker"
+   },
+   "type": "Feature",
+   "when": {
+    "interval": [
+     "2026-12-22T12:00:00+00:00",
+     "2026-12-23T00:00:00+00:00"
+    ]
+   }
+  },
+  {
+   "geometry": null,
+   "properties": {
+    "altitude_above_sea_level": 0,
+    "area": "Ona - Froeya",
+    "awarenessResponse": "Be aware",
+    "awarenessSeriousness": "Challenging situation",
+    "awareness_level": "2; yellow; Moderate",
+    "awareness_type": "1; Wind",
+    "ceiling_above_sea_level": 2743,
+    "certainty": "Likely",
+    "consequences": "Sea heaps up: Moderate amounts of airborne spray. ",
+    "contact": "https://www.met.no/en/contact-us",
+    "county": [],
+    "description": "From early Wednesday morning southwesterly near gale force 7.",
+    "event": "gale",
+    "eventAwarenessName": "Gale",
+    "eventEndingTime": "2026-12-23T08:00:00+00:00",
+    "geographicDomain": "marine",
+    "id": "2.49.0.1.578.0.20261222104934.078",
+    "instruction": "Consider not taking the boat out: Risk of dangerous situations when in a small boat at sea. ",
+    "resources": [
+     {
+      "description": "CAP file",
+      "mimeType": "application/xml",
+      "uri": "https://api.met.no/weatherapi/metalerts/2.0/current?cap=2.49.0.1.578.0.20261222104934.078"
+     }
+    ],
+    "riskMatrixColor": "Yellow",
+    "severity": "Moderate",
+    "status": "Actual",
+    "title": "Gale, yellow level, Ona - Froeya, 2026-12-23T01:00:00+00:00, 2026-12-23T08:00:00+00:00",
+    "triggerLevel": "13.9m/s",
+    "type": "Alert",
+    "web": "https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/kuling-stormvarsel-for-kyst-og-naere-fiskebanker"
+   },
+   "type": "Feature",
+   "when": {
+    "interval": [
+     "2026-12-23T01:00:00+00:00",
+     "2026-12-23T08:00:00+00:00"
+    ]
+   }
+  }
+ ],
+ "lang": "en",
+ "lastChange": "2026-12-22T13:30:00+00:00",
+ "type": "FeatureCollection"
+}

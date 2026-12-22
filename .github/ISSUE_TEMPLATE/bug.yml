@@ -1,0 +1,10 @@
+name: Something is wrong
+description: The display, the setup or the picture misbehaves
+body:
+  - type: textarea
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Screenshot, description: "tools/device.py PORT shot:screen.png, or a photo. Check that it shows nothing private." }
+  - type: textarea
+    attributes: { label: Status, description: "The answer to `status` on the USB console. Never paste a token, a password or a flash backup.", render: text }

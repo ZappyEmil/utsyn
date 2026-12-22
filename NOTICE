@@ -1,0 +1,19 @@
+Utsyn is under the MIT licence, see LICENSE. It includes:
+
+Register sequence for the ST7305 panel, in firmware/main/panel.cpp
+  From the example code for the ESP32-S3-RLCD-4.2, Copyright Waveshare.
+  Apache License 2.0, see LICENSES-Apache-2.0.txt. Rewritten for this project's SPI code; the register values are unchanged.
+
+cJSON, in core/third_party
+  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors. MIT, see core/third_party/LICENSE-cJSON.
+
+QR Code generator library, in core/third_party
+  Copyright (c) Project Nayuki. MIT, see the head of qrcodegen.c.
+
+Gloock, in assets/fonts, web/fonts and as bitmaps in core/src/fonts.cpp
+  SIL Open Font License 1.1, see assets/fonts/OFL-Gloock.txt.
+
+Fira Sans, in assets/fonts, web/fonts and as bitmaps in core/src/fonts.cpp
+  SIL Open Font License 1.1, see assets/fonts/OFL-FiraSans.txt.
+
+Built firmware also contains ESP-IDF by Espressif (Apache License 2.0) and the libraries it ships with.

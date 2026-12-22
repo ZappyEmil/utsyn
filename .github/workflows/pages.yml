@@ -1,0 +1,27 @@
+# The project page with simulator and installer. Run by hand, so that publishing is always a decision.
+name: Publish the project page
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.7
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware && idf.py build && cd .. && python tools/release.py
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: web }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.page.outputs.page_url }}" }
+    steps:
+      - id: page
+        uses: actions/deploy-pages@v5

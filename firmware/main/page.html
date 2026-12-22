@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utsyn</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ink:#111;--paper:#fff;--soft:#5c5c5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1.25rem 5rem}
+h1{font:400 2.5rem/1.1 Didot,"Bodoni MT","Playfair Display",Georgia,serif;margin:0}
+.lead{margin:.4rem 0 1.5rem;color:var(--soft)}
+#screen{display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--ink);image-rendering:pixelated;margin-block-end:1.5rem}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 1.75rem;padding:.25rem 0 0;min-width:0}
+legend{font:400 1.45rem/1.2 Didot,"Bodoni MT","Playfair Display",Georgia,serif;padding:0 .6rem 0 0}
+.field{display:flex;flex-direction:column;gap:.3rem;margin-block:1rem}
+label{font-weight:600}
+.hint{color:var(--soft);font-size:.9375rem;margin:0}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{font:inherit;font-size:max(1rem,1em);width:100%;min-height:48px;padding:.6rem .75rem;border:1.5px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink)}
+textarea{min-height:7rem;resize:vertical;font-family:ui-monospace,Consolas,monospace}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+:user-invalid{border-color:#b3261e;border-width:2.5px}
+.check{display:flex;align-items:center;gap:.7rem;min-height:48px}
+.check input{width:1.35rem;height:1.35rem;accent-color:var(--ink);flex:none}
+.check label{font-weight:400;flex:1;padding:.6rem 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+button{font:inherit;font-weight:600;min-height:48px;padding:.6rem 1.25rem;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button[type=submit]{background:var(--ink);color:var(--paper);width:100%}
+button:disabled{opacity:.55;cursor:progress}
+#say{position:sticky;top:0;background:var(--ink);color:var(--paper);padding:.75rem 1rem;margin:0 0 1.25rem;z-index:1}
+#say:empty{display:none}
+code{word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+pre{white-space:pre-wrap;word-break:break-all;background:#f1f1f1;padding:.75rem;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>Utsyn</h1>
+<p class="lead" data-t="lead"></p>
+<p id="say" role="status"></p>
+
+<form id="lock" method="post" hidden>
+  <div class="field"><label for="code" data-t="code"></label>
+  <input id="code" name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required aria-describedby="codeh">
+  <p class="hint" id="codeh" data-t="codeh"></p></div>
+  <button type="submit" data-t="open"></button>
+</form>
+
+<form id="f" method="post" hidden>
+  <img id="screen" alt="" hidden>
+  <fieldset id="wifi" hidden><legend>Wi-Fi</legend>
+    <div class="field"><label for="ssid" data-t="ssid"></label>
+    <input id="ssid" name="ssid" list="nets" maxlength="32" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="ssidh">
+    <datalist id="nets"></datalist><p class="hint" id="ssidh" data-t="ssidh"></p></div>
+    <div class="field"><label for="pass" data-t="pass"></label>
+    <input id="pass" name="pass" type="password" maxlength="63" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button type="button" id="peek" aria-pressed="false" data-t="peek"></button></div>
+  </fieldset>
+  <fieldset><legend data-t="where"></legend>
+    <div class="field"><label for="place" data-t="place"></label>
+    <input id="place" name="place" maxlength="60" required autocomplete="off" aria-describedby="placeh">
+    <p class="hint" id="placeh" data-t="placeh"></p></div>
+    <div class="field"><label for="lang" data-t="lang"></label>
+    <select id="lang" name="lang"><option value="en">English</option><option value="nb">Norsk</option></select></div>
+  </fieldset>
+  <div id="more" hidden>
+  <fieldset><legend data-t="commute"></legend>
+    <p class="hint" data-t="commuteh"></p>
+    <div class="field"><label for="stopAName" data-t="from"></label><input id="stopAName" name="stopAName" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="stopBName" data-t="to"></label><input id="stopBName" name="stopBName" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="walk" data-t="walk"></label><input id="walk" name="walk" inputmode="numeric" pattern="[0-9]{1,2}"></div>
+    <div class="pair"><div class="field"><label for="outFrom" data-t="outFrom"></label><input id="outFrom" name="outFrom" inputmode="numeric" pattern="[0-9]{1,2}"></div>
+    <div class="field"><label for="outTo" data-t="until"></label><input id="outTo" name="outTo" inputmode="numeric" pattern="[0-9]{1,2}"></div></div>
+    <div class="pair"><div class="field"><label for="backFrom" data-t="backFrom"></label><input id="backFrom" name="backFrom" inputmode="numeric" pattern="[0-9]{1,2}"></div>
+    <div class="field"><label for="backTo" data-t="until"></label><input id="backTo" name="backTo" inputmode="numeric" pattern="[0-9]{1,2}"></div></div>
+  </fieldset>
+  <fieldset><legend data-t="power"></legend>
+    <div class="field"><label for="priceArea" data-t="area"></label>
+    <select id="priceArea" name="priceArea"><option value="" data-t="off"></option>
+    <optgroup label="Norge"><option>NO1</option><option>NO2</option><option>NO3</option><option>NO4</option><option>NO5</option></optgroup>
+    <optgroup label="Sverige"><option>SE1</option><option>SE2</option><option>SE3</option><option>SE4</option></optgroup>
+    <optgroup label="Danmark"><option>DK1</option><option>DK2</option></optgroup></select></div>
+  </fieldset>
+  <fieldset><legend data-t="watch"></legend>
+    <div class="field"><label for="watchlist" data-t="watchl"></label>
+    <textarea id="watchlist" name="watch" maxlength="1500" spellcheck="false" autocapitalize="none" aria-describedby="watchh"></textarea>
+    <p class="hint" id="watchh" data-t="watchh"></p></div>
+  </fieldset>
+  <fieldset><legend data-t="display"></legend>
+    <div class="check"><input type="checkbox" id="motion" name="motion"><label for="motion" data-t="motion"></label></div>
+    <div class="check"><input type="checkbox" id="saver" name="saver"><label for="saver" data-t="saver"></label></div>
+    <div class="check"><input type="checkbox" id="clock12" name="clock12"><label for="clock12" data-t="clock12"></label></div>
+    <div class="check"><input type="checkbox" id="fahrenheit" name="fahrenheit"><label for="fahrenheit" data-t="fahrenheit"></label></div>
+    <div class="field"><label for="tempOffset" data-t="offset"></label>
+    <input id="tempOffset" name="tempOffset" inputmode="decimal" pattern="[\-−]?[0-9]{1,2}([.,][0-9])?" aria-describedby="offseth"><p class="hint" id="offseth" data-t="offseth"></p></div>
+  </fieldset>
+  </div>
+  <button type="submit" id="save"></button>
+</form>
+
+<div id="extra" hidden>
+  <fieldset style="margin-top:2.5rem"><legend data-t="notes"></legend><p class="hint" data-t="notesh"></p><pre id="curl"></pre></fieldset>
+  <form id="up" method="post"><fieldset><legend data-t="update"></legend>
+    <div class="field"><label for="bin" data-t="file"></label><input type="file" id="bin" name="bin" accept=".bin" required aria-describedby="ver"><p class="hint" id="ver"></p></div>
+    <button type="submit" data-t="install"></button></fieldset></form>
+</div>
+</main>
+<script>
+const T={en:{lead:"A window to the next 24 hours",code:"Code on the display",codeh:"Hold KEY, the middle button, for two seconds to see it.",open:"Open settings",ssid:"Network",ssidh:"2.4 GHz. Choose from the list or type the name.",pass:"Password",peek:"Show password",where:"Place",place:"Town or village",placeh:"Add a country code if the name is common, like “Hamar, NO”.",lang:"Language",commute:"Commute",commuteh:"Norway only, using Entur. Leave empty if you do not need it.",from:"Stop at home",to:"Stop at work or school",walk:"Minutes from your door to the stop",outFrom:"Out from, hour",until:"until, hour",backFrom:"Home from, hour",power:"Power price",area:"Price area",off:"Off",watch:"Watch",watchl:"Things that should always answer",watchh:"One per line: Name | http://address. You are told when one stops answering twice in a row.",display:"Display",motion:"Let rain and snow fall while it is happening",saver:"Battery: turn Wi-Fi off between updates",clock12:"12-hour clock",fahrenheit:"Fahrenheit",offset:"Adjust the room temperature, degrees",offseth:"The sensor sits close to warm parts. Compare with a thermometer after an hour.",notes:"Notes from other things",notesh:"Anything on your network can put a line on the display. Keep the token to yourself.",update:"Update",file:"Firmware file, utsyn.bin",install:"Install",connect:"Connect",save:"Save",saving:"Saving …",saved:"Saved. The display fetches everything again.",joining:"Connecting to {0} …",joined:"Connected. You can close this page. The display takes it from here.",password:"The network did not accept the password. Try again.",missing:"No network with that name in range. Check the name, and that it is 2.4 GHz.",place404:"Could not find that place. Try another spelling, or add a country code.",wrong:"That is not the code on the display.",closed:"The settings are closed. Hold KEY for two seconds.",lost:"No answer from the display. Try again.",sending:"Sending {0} % …",updated:"Installed. The display restarts now.",image:"That file is not Utsyn for this display.",needssid:"Choose a network first."},
+nb:{lead:"Et vindu mot det neste døgnet",code:"Koden på skjermen",codeh:"Hold KEY, den midterste knappen, i to sekunder for å se den.",open:"Åpne innstillinger",ssid:"Nettverk",ssidh:"2,4 GHz. Velg fra lista eller skriv navnet.",pass:"Passord",peek:"Vis passord",where:"Sted",place:"By eller tettsted",placeh:"Legg til landkode hvis navnet er vanlig, som «Hamar, NO».",lang:"Språk",commute:"Reisevei",commuteh:"Bare Norge, fra Entur. La stå tomt hvis du ikke trenger det.",from:"Stopp hjemme",to:"Stopp ved jobb eller skole",walk:"Minutter fra døra til stoppet",outFrom:"Ut fra kl.",until:"til kl.",backFrom:"Hjem fra kl.",power:"Strømpris",area:"Prisområde",off:"Av",watch:"Vakt",watchl:"Ting som alltid skal svare",watchh:"Én per linje: Navn | http://adresse. Du får beskjed når noe ikke svarer to ganger på rad.",display:"Skjermen",motion:"La regn og snø falle mens det skjer",saver:"Batteri: skru av Wi-Fi mellom oppdateringene",clock12:"12-timers klokke",fahrenheit:"Fahrenheit",offset:"Juster romtemperaturen, grader",offseth:"Sensoren sitter nær varme deler. Sammenlign med et termometer etter en time.",notes:"Beskjeder fra andre ting",notesh:"Alt på nettet ditt kan legge en linje på skjermen. Hold nøkkelen for deg selv.",update:"Oppdater",file:"Fastvarefil, utsyn.bin",install:"Installer",connect:"Koble til",save:"Lagre",saving:"Lagrer …",saved:"Lagret. Skjermen henter alt på nytt.",joining:"Kobler til {0} …",joined:"Tilkoblet. Du kan lukke siden. Skjermen ordner resten.",password:"Nettet godtok ikke passordet. Prøv igjen.",missing:"Fant ikke noe nett med det navnet. Sjekk navnet, og at det er 2,4 GHz.",place404:"Fant ikke stedet. Prøv en annen skrivemåte, eller legg til landkode.",wrong:"Det er ikke koden på skjermen.",closed:"Innstillingene er lukket. Hold KEY i to sekunder.",lost:"Ikke svar fra skjermen. Prøv igjen.",sending:"Sender {0} % …",updated:"Installert. Skjermen starter på nytt.",image:"Den fila er ikke Utsyn for denne skjermen.",needssid:"Velg et nettverk først."}};
+const $=i=>document.getElementById(i),f=$('f'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let lang=/^(nb|nn|no)/.test(navigator.language)?'nb':'en',setup=false,code=new URLSearchParams(location.search).get('code')||'';
+if(code)history.replaceState(null,'','/');
+const t=(k,v)=>T[lang][k].replace('{0}',v);
+function words(){document.documentElement.lang=lang;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);$('save').textContent=t(setup?'connect':'save')}
+const say=k=>{$('say').textContent=k?t(...[].concat(k)):''};
+async function api(path,opt={}){opt.headers={...opt.headers,'X-Code':code};const r=await fetch('/api/'+path,opt);if(!r.ok)throw Object.assign(new Error,{status:r.status,body:await r.json().catch(()=>({}))});return r.json()}
+function fill(c){for(const e of f.elements){if(!e.name||!(e.name in c))continue;if(e.type==='checkbox')e.checked=c[e.name];else e.value=c[e.name]}
+ if(c.located)$('place').value=c.place;lang=c.lang;words()}
+async function open(){try{const c=await api('config');fill(c);$('lock').hidden=true;f.hidden=false;$('more').hidden=false;$('extra').hidden=false;
+ $('curl').textContent=`curl -X POST http://${location.host}/api/note \\\n  -H "Authorization: Bearer ${c.token}" \\\n  -d '{"id":"laundry","text":"${lang==='nb'?'Klesvasken er ferdig':'The laundry is done'}","minutes":60}'`;
+ say();shot()}catch(e){$('lock').hidden=false;f.hidden=true;say(e.status===403&&code?'wrong':'')}}
+async function shot(){try{const r=await fetch('/api/screen.bmp',{headers:{'X-Code':code}});if(!r.ok)return;$('screen').src=URL.createObjectURL(await r.blob());$('screen').hidden=false}catch{}}
+function values(){const c={};for(const e of f.elements){if(!e.name)continue;if(!setup&&(e.name==='ssid'||e.name==='pass'))continue;if(setup&&$('more').contains(e))continue;
+ c[e.name]=e.type==='checkbox'?e.checked:['walk','outFrom','outTo','backFrom','backTo'].includes(e.name)?+e.value:e.name==='tempOffset'?parseFloat(e.value.replace('−','-').replace(',','.'))||0:e.name==='pass'?e.value:e.value.trim()}return c}
+$('lang').addEventListener('change',()=>{lang=$('lang').value;words()});
+$('peek').addEventListener('click',()=>{const on=$('pass').type==='password';$('pass').type=on?'text':'password';$('peek').setAttribute('aria-pressed',on)});
+$('lock').addEventListener('submit',e=>{e.preventDefault();code=$('code').value;open()});
+f.addEventListener('submit',async e=>{e.preventDefault();const b=$('save'),c=values();
+ if(setup&&!c.ssid){say('needssid');$('ssid').focus();return}
+ b.disabled=true;
+ try{if(setup){say(['joining',c.ssid]);await api('wifi',{method:'POST',body:JSON.stringify(c)});
+   for(let i=0;i<40;i++){await wait(1000);let s;try{s=await api('status')}catch{continue}
+    if(s.link==='online'){say('joined');return}if(s.error){say(s.error==='missing'?'missing':'password');$('pass').focus();return}}say('lost')}
+  else{say('saving');await api('config',{method:'POST',body:JSON.stringify(c)});
+   for(let i=0;i<12;i++){await wait(1200);const s=await api('config');if(s.error==='place'){say('place404');$('place').focus();return}if(s.located){fill(s);say('saved');await wait(2500);shot();return}}say('lost')}}
+ catch(x){say(x.status===403?'closed':'lost')}finally{b.disabled=false}});
+$('up').addEventListener('submit',e=>{e.preventDefault();const b=e.submitter,x=new XMLHttpRequest;b.disabled=true;x.open('POST','/api/update');x.setRequestHeader('X-Code',code);
+ x.upload.onprogress=p=>say(['sending',Math.round(100*p.loaded/p.total)]);x.onload=()=>{b.disabled=false;say(x.status===200?'updated':x.status===403?'closed':'image')};x.onerror=()=>{b.disabled=false;say('lost')};x.send($('bin').files[0])});
+(async()=>{words();try{const s=await api('status');setup=s.link==='setup';$('ver').textContent='Utsyn '+s.version;
+ if(setup){$('wifi').hidden=false;f.hidden=false;$('lang').value=lang;words();const n=await api('scan').catch(()=>[]);$('nets').replaceChildren(...n.map(v=>{const o=document.createElement('option');o.value=v;return o}))}
+ else if(code)open();else $('lock').hidden=false}catch{say('lost')}})();
+</script>
+</html>
