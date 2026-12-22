@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pbm binary
+*.wasm binary
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.gif binary

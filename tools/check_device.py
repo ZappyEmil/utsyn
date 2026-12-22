@@ -4,20 +4,20 @@
 """
 import sys
 import time
-from pathlib import Path
 
 from device import Device
+from host import BUILD, shots
 
-ROOT = Path(__file__).resolve().parent.parent
 SCENES = ["winter-dusk", "morning-train", "midsummer", "autumn-rain", "aurora", "snow-night", "spring-quiet", "server-down", "grey-december"]
 
+for lang in ("en", "nb"):                                    # the display draws in the language it is set to
+    shots(lang, BUILD / f"shots-{lang}")
 d = Device(sys.argv[1])
 bad = 0
 for i, name in enumerate(SCENES):
     d.ask(f"demo {i}", seconds=0.9)
     got = d.shot()
-    want = (ROOT / "tests/golden" / f"{name}.pbm").read_bytes()[-15000:]
-    diff = sum((a ^ b).bit_count() for a, b in zip(got, want))
+    diff = min(sum((a ^ b).bit_count() for a, b in zip(got, (BUILD / f"shots-{lang}" / f"{name}.pbm").read_bytes()[-15000:])) for lang in ("en", "nb"))
     moving = name in ("autumn-rain", "snow-night")          # falling rain or snow is drawn on top
     ok = diff < (3000 if moving else 400)
     bad += not ok
