@@ -1,6 +1,6 @@
 # Utsyn
 
-**A window to the next 24 hours.** Open-source firmware for the [Waveshare ESP32-S3-RLCD-4.2](https://www.waveshare.com/wiki/ESP32-S3-RLCD-4.2), a paper-like reflective display.
+**A window to the next 24 hours.** Open-source firmware for the [Waveshare ESP32-S3-RLCD-4.2](https://docs.waveshare.com/ESP32-S3-RLCD-4.2), a paper-like reflective display.
 
 ![The display on a December afternoon: a woodcut landscape with snow ahead](docs/images/hero.png)
 
