@@ -31,7 +31,8 @@ def build(name, sources, flags=(), link=(), suffix=".exe" if sys.platform == "wi
 
     with ThreadPoolExecutor(6) as pool:
         objects = list(pool.map(one, [*CORE, *sources]))
-    exe = BUILD / (name + suffix)
+    exe = BUILD / "bin" / (name + suffix)                       # not next to the folders with the same names
+    exe.parent.mkdir(exist_ok=True)
     subprocess.run([*CC, "c++", *flags, *link, *map(str, objects), "-o", str(exe)], check=True)
     return exe
 
